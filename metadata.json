@@ -1,0 +1,6 @@
+{
+  "name": "DATA SELL PRO",
+  "description": "Android-first fintech data marketplace, rewards hub, instant gaming & gift card redemption platform with pastel pink glassmorphism UI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

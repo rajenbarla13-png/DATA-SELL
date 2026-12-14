@@ -1,0 +1,298 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account with wallet ledger balances, membership tier, and daily streak metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "walletBalance": { "type": "number" },
+        "rewardBalance": { "type": "number" },
+        "totalEarnings": { "type": "number" },
+        "membershipTier": { "type": "string", "enum": ["free", "silver", "gold", "diamond"] },
+        "membershipExpiresAt": { "type": "string", "maxLength": 64 },
+        "streakDays": { "type": "number" },
+        "lastCheckInDate": { "type": "string", "maxLength": 16 },
+        "lastSpinDate": { "type": "string", "maxLength": 16 },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9\\-]+$" },
+        "referredBy": { "type": "string", "maxLength": 128 },
+        "isSuspended": { "type": "boolean" },
+        "avatarConfig": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "walletBalance", "rewardBalance", "totalEarnings", "membershipTier", "streakDays", "referralCode", "isSuspended", "avatarConfig", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Non-PII public leaderboard and referral identity.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "membershipTier": { "type": "string", "enum": ["free", "silver", "gold", "diamond"] },
+        "totalEarnings": { "type": "number" },
+        "referralCount": { "type": "number" },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9\\-]+$" },
+        "badges": { "type": "array" },
+        "avatarConfig": { "type": "object" },
+        "isPublic": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "membershipTier", "totalEarnings", "referralCount", "referralCode", "badges", "avatarConfig", "isPublic", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Explicit administrator privilege document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "DatasetListing": {
+      "title": "DatasetListing",
+      "description": "Buyer-requested eligible dataset category with payout and requirements.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "buyerOrg": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "requirements": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "payoutInr": { "type": "number" },
+        "minTier": { "type": "string", "enum": ["free", "silver", "gold", "diamond"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "buyerOrg", "description", "requirements", "payoutInr", "minTier", "isActive", "createdAt"]
+    },
+    "ConsentRecord": {
+      "title": "ConsentRecord",
+      "description": "Immutable explicit consent audit trail before dataset submission.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submissionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "consentText": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "accepted": { "type": "boolean" },
+        "consentedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "listingId", "submissionId", "consentText", "accepted", "consentedAt"]
+    },
+    "DatasetSubmission": {
+      "title": "DatasetSubmission",
+      "description": "Voluntary anonymized dataset submission linked to an explicit consent record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "consentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingTitle": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "recordCount": { "type": "number" },
+        "payoutInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "paid"] },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "listingId", "consentId", "listingTitle", "category", "summary", "recordCount", "payoutInr", "status", "createdAt", "updatedAt"]
+    },
+    "Survey": {
+      "title": "Survey",
+      "description": "Paid, free, or VIP survey hosted in the marketplace.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "type": { "type": "string", "enum": ["free", "paid", "vip"] },
+        "minTier": { "type": "string", "enum": ["free", "silver", "gold", "diamond"] },
+        "rewardInr": { "type": "number" },
+        "estimatedMinutes": { "type": "number" },
+        "questions": { "type": "array" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "description", "type", "minTier", "rewardInr", "estimatedMinutes", "questions", "isActive", "createdAt"]
+    },
+    "SurveySubmission": {
+      "title": "SurveySubmission",
+      "description": "User survey completion record awaiting reward approval.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "surveyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "surveyTitle": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "answers": { "type": "array" },
+        "rewardInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "surveyId", "surveyTitle", "answers", "rewardInr", "status", "createdAt", "updatedAt"]
+    },
+    "MembershipPlan": {
+      "title": "MembershipPlan",
+      "description": "Premium tier pricing and platform multipliers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["free", "silver", "gold", "diamond"] },
+        "name": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "audience": { "type": "string", "minLength": 4, "maxLength": 80 },
+        "monthlyPriceInr": { "type": "number" },
+        "rewardMultiplier": { "type": "number" },
+        "dailySpins": { "type": "number" },
+        "withdrawalFeePct": { "type": "number" },
+        "benefits": { "type": "array" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "name", "audience", "monthlyPriceInr", "rewardMultiplier", "dailySpins", "withdrawalFeePct", "benefits", "isActive"]
+    },
+    "DepositRequest": {
+      "title": "DepositRequest",
+      "description": "UPI deposit request with masked payment gateway session and UTR reference.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amountInr": { "type": "number" },
+        "utrRef": { "type": "string", "minLength": 6, "maxLength": 36, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gatewaySessionId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "amountInr", "utrRef", "gatewaySessionId", "status", "createdAt", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Payout withdrawal request with fee calculation and fraud checks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grossAmountInr": { "type": "number" },
+        "feeInr": { "type": "number" },
+        "netAmountInr": { "type": "number" },
+        "destinationLabel": { "type": "string", "minLength": 4, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "grossAmountInr", "feeInr", "netAmountInr", "destinationLabel", "status", "createdAt", "updatedAt"]
+    },
+    "RedemptionOrder": {
+      "title": "RedemptionOrder",
+      "description": "Instant digital reward redemption (Google Gift Card, Free Fire Diamonds, BGMI UC, Weekly/Monthly Membership).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "catalogId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "category": { "type": "string", "enum": ["google_gift_card", "free_fire_diamonds", "bgmi_uc", "weekly_membership", "monthly_membership"] },
+        "itemName": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "costInr": { "type": "number" },
+        "targetAccountId": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "deliveryCode": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["delivered", "processing", "failed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "catalogId", "category", "itemName", "costInr", "targetAccountId", "deliveryCode", "status", "createdAt", "updatedAt"]
+    },
+    "LedgerTransaction": {
+      "title": "LedgerTransaction",
+      "description": "Append-only financial & reward ledger entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["deposit_request", "deposit_credit", "withdrawal_request", "dataset_payout", "survey_reward", "daily_checkin", "spin_reward", "referral_bonus", "redemption", "membership_purchase"] },
+        "amountInr": { "type": "number" },
+        "direction": { "type": "string", "enum": ["credit", "debit"] },
+        "status": { "type": "string", "enum": ["pending", "completed", "rejected"] },
+        "description": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "amountInr", "direction", "status", "description", "createdAt"]
+    },
+    "PlatformEvent": {
+      "title": "PlatformEvent",
+      "description": "Daily event, weekly challenge, or reward mission.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "cadence": { "type": "string", "enum": ["daily", "weekly", "mission"] },
+        "description": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "rewardPoints": { "type": "number" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "title", "cadence", "description", "rewardPoints", "isActive"]
+    },
+    "ReferralRecord": {
+      "title": "ReferralRecord",
+      "description": "Referral attribution record between referrer and invited user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referrerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referredUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referredDisplayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "rewardInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "credited"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "referrerId", "referredUserId", "referredDisplayName", "referralCode", "rewardInr", "status", "createdAt"]
+    },
+    "RewardClaim": {
+      "title": "RewardClaim",
+      "description": "Daily check-in or spin wheel claim record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "claimType": { "type": "string", "enum": ["checkin", "spin"] },
+        "amountInr": { "type": "number" },
+        "claimDate": { "type": "string", "minLength": 8, "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "claimType", "amountInr", "claimDate", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserAccount" }, "description": "Private user account and ledger balances" },
+    "/publicProfiles/{userId}": { "schema": { "$ref": "#/entities/PublicProfile" }, "description": "Non-PII public leaderboard profile" },
+    "/admins/{userId}": { "schema": { "$ref": "#/entities/AdminRole" }, "description": "Admin role registry" },
+    "/datasetListings/{listingId}": { "schema": { "$ref": "#/entities/DatasetListing" }, "description": "Active dataset buyer listings" },
+    "/consents/{consentId}": { "schema": { "$ref": "#/entities/ConsentRecord" }, "description": "Immutable dataset consent audit records" },
+    "/datasetSubmissions/{submissionId}": { "schema": { "$ref": "#/entities/DatasetSubmission" }, "description": "User dataset submissions" },
+    "/surveys/{surveyId}": { "schema": { "$ref": "#/entities/Survey" }, "description": "Marketplace surveys" },
+    "/surveySubmissions/{submissionId}": { "schema": { "$ref": "#/entities/SurveySubmission" }, "description": "User survey completions" },
+    "/membershipPlans/{planId}": { "schema": { "$ref": "#/entities/MembershipPlan" }, "description": "Membership plans" },
+    "/depositRequests/{depositId}": { "schema": { "$ref": "#/entities/DepositRequest" }, "description": "UPI deposit verification queue" },
+    "/withdrawals/{withdrawalId}": { "schema": { "$ref": "#/entities/WithdrawalRequest" }, "description": "Withdrawal approval queue" },
+    "/redemptions/{redemptionId}": { "schema": { "$ref": "#/entities/RedemptionOrder" }, "description": "Instant gift card & gaming top-up orders" },
+    "/transactions/{txId}": { "schema": { "$ref": "#/entities/LedgerTransaction" }, "description": "Wallet & reward transaction ledger" },
+    "/events/{eventId}": { "schema": { "$ref": "#/entities/PlatformEvent" }, "description": "Daily events and reward missions" },
+    "/referrals/{referralId}": { "schema": { "$ref": "#/entities/ReferralRecord" }, "description": "Referral attribution records" },
+    "/rewardClaims/{claimId}": { "schema": { "$ref": "#/entities/RewardClaim" }, "description": "Daily check-in and spin claims" }
+  }
+}
